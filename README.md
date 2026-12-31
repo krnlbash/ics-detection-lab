@@ -27,6 +27,8 @@ why the rule fires, and when it should not?
 | 4 | Critical register/coil write | set-mode / lockout / silence-alarm | Change Operating Mode (T0858), Alarm Suppression (T0878), Denial of View (T0815) |
 | 5 | OPC-UA auth failure burst | repeated anonymous / bad-credential OPC-UA sessions | Valid Accounts (T0859, attempted) |
 | 6 | DNP3 unauthenticated control | DNP3 operate / write | Unauthorized Command Message (T0855), Manipulation of Control (T0831) |
+| 7 | L4 auth failure burst | PSK key guessing at the Level 4 gateway | Valid Accounts (T0859, attempted) |
+| 8 | Behavioral: novel write | a source writes a point it never wrote before | Modify Parameter (T0836), behavioral |
 
 Each detection is written for two places: a **gateway-log rule** (Wazuh XML and
 a vendor-neutral Sigma rule) and, for the Modbus ones, a **network rule** for

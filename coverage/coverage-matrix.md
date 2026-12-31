@@ -13,6 +13,8 @@ validation is tracked per rule in `../rules/`.
 | set-mode / lockout / silence-alarm (write to protected reg/coil) | Change Operating Mode (T0858), Alarm Suppression (T0878), Denial of View (T0815) | `modbus_critical_write` (Wazuh 100105 / Sigma) | `Critical_Write` | yes |
 | OPC-UA anonymous / bad-credential attempts | Valid Accounts (T0859, attempted) | `modbus_opcua_auth_failure` (Sigma correlation) | n/a (needs OPC-UA audit log) | yes |
 | DNP3 operate / write (unauthenticated control) | Unauthorized Command Message (T0855), Manipulation of Control (T0831) | `dnp3_unauthorized_operate` (Wazuh 100106 / Sigma) | n/a (simplified DNP3 app layer) | yes |
+| L4 PSK key guessing (auth failure burst) | Valid Accounts (T0859, attempted) | `modbus_auth_failure_burst` (Wazuh 100107 / Sigma) | n/a (gateway log) | yes |
+| Novel write (behavioral / new-terms) | Modify Parameter (T0836), detected behaviorally | `tools/behavioral.py` (Elastic new_terms / Wazuh CDB) | n/a | yes |
 
 Data sources: the gateway-log rules read modbus-mirage's Level 3 gateway JSON;
 the Zeek rules read the traffic directly. The two are complementary: app logs

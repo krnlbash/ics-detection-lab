@@ -33,7 +33,8 @@ def _ts(e):
 
 
 def _is_decision(e):
-    return _get(e, "event.dataset") == GATEWAY_DATASET and _get(e, "event.kind") == "event"
+    return (_get(e, "event.dataset") == GATEWAY_DATASET and _get(e, "event.kind") == "event"
+            and str(_get(e, "event.action", "")).startswith("modbus-"))
 
 
 def _rate_exceeds(events, match, window, count):
@@ -72,6 +73,13 @@ def dnp3_unauthorized_operate(events):
                for e in events)
 
 
+def gateway_auth_burst(events):
+    return _rate_exceeds(
+        events,
+        lambda e: _get(e, "event.action") == "gateway-auth" and _get(e, "event.outcome") == "failure",
+        30, 3)
+
+
 def request_flood(events):
     return _rate_exceeds(events, _is_decision, FLOOD_WINDOW, FLOOD_COUNT)
 
@@ -90,6 +98,7 @@ RULES = {
     "request_flood": request_flood,
     "opcua_auth_burst": opcua_auth_burst,
     "dnp3_unauthorized_operate": dnp3_unauthorized_operate,
+    "gateway_auth_burst": gateway_auth_burst,
 }
 
 

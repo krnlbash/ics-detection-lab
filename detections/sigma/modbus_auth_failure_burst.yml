@@ -1,0 +1,40 @@
+title: Modbus Gateway Auth Event
+id: 7b2c1a60-0000-4a00-9000-000000000040
+status: experimental
+description: Base rule; a Level 4 gateway PSK authentication failure.
+references:
+  - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+name: modbus_auth_failure
+logsource:
+  product: modbus_mirage
+  service: gateway
+detection:
+  selection:
+    event.dataset: modbus_mirage.gateway
+    event.action: gateway-auth
+    event.outcome: failure
+  condition: selection
+level: informational
+---
+title: Modbus Level 4 Authentication Failure Burst
+id: 7b2c1a60-0000-4a00-9000-000000000041
+status: experimental
+description: >
+  Several failed Level 4 PSK handshakes from one source in a short window,
+  consistent with key guessing against the authenticated gateway.
+references:
+  - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+correlation:
+  type: event_count
+  rules:
+    - modbus_auth_failure
+  group-by:
+    - source.ip
+  timespan: 30s
+  condition:
+    gte: 3
+falsepositives:
+  - A misconfigured legitimate client with the wrong key
+level: medium
