@@ -1,0 +1,65 @@
+# Methodology
+
+How detections in this repo are developed and tested. The goal is that a
+reviewer can read any rule, reproduce the attack, and understand both why it
+fires and when it would mislead.
+
+## The loop
+
+1. **Generate the attack** against the simulated target using
+   [modbus-mirage](https://github.com/krnlbash/modbus-mirage). Exact commands
+   per attack class are in [`../attacks/README.md`](../attacks/README.md).
+2. **Collect the telemetry** a defender would realistically have (see below).
+3. **Write the detection** (Wazuh rule, and a Sigma equivalent where useful).
+4. **Test the true positive**: confirm the rule fires on the attack, capture
+   the alert (screenshot into `../screenshots/`).
+5. **Test the false positive**: run benign traffic that resembles the attack
+   (a legitimate bulk read, a normal poll loop) and confirm the rule does not
+   fire, or document when it does and why.
+6. **Tune** the threshold/condition and record the reasoning.
+7. **Document** the detection using the template below and map it to MITRE
+   ATT&CK for ICS.
+
+## Data sources
+
+| Source | What it gives | How to produce it |
+|--------|---------------|-------------------|
+| L3 gateway JSON log | per-request decision + alert objects (`event`, `src`, `fc`, `addr`, `qty`, `action`, `reason`, `type`) | run `modbus_gateway_l3 ... | tee gateway.jsonl` |
+| `track_sim` console log | writes tagged with source IP | run `track_sim` and capture stdout |
+| packet capture (optional) | raw Modbus TCP frames | `tshark -i lo -f "tcp port 15020" -w data/pcaps/sampleNN.pcap` |
+
+Wazuh decodes JSON logs natively, so gateway fields are addressable as
+`data.event`, `data.action`, `data.reason`, and so on. That makes the JSON log
+the easiest first data source.
+
+## Detection writeup template
+
+Each file in `../rules/` follows this shape:
+
+```
+# <N> - <name>
+
+Summary: one line.
+
+## Attack
+The modbus-mirage command(s) that trigger it.
+
+## Data source
+Which log/field the rule reads.
+
+## Detection logic
+The rule, in plain words, then the committed rule file it maps to.
+
+## Example alert
+The fired alert (screenshot + the raw alert).
+
+## False positives
+Benign traffic that looks similar, what the rule does about it, and the
+tuning decision. (This section is the point of the whole repo.)
+
+## MITRE ATT&CK for ICS
+Tactic / technique (ID).
+
+## Status
+draft | validated
+```

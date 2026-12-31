@@ -1,0 +1,20 @@
+<!--
+  DRAFT decoders for modbus-mirage telemetry. Validate against real log lines
+  before relying on them.
+
+  Note: the Level 3 gateway emits JSON, which Wazuh decodes natively (fields
+  become data.event, data.src, data.action, data.reason, ...), so no custom
+  decoder is needed for that source.
+
+  The decoder below is for the track_sim TEXT write log, e.g.:
+    [2026-01-01 00:00:00] WRITE from 127.0.0.1: coil[0] 1 -> 0
+-->
+<decoder name="modbus-track-sim">
+  <prematch>WRITE from </prematch>
+</decoder>
+
+<decoder name="modbus-track-sim-write">
+  <parent>modbus-track-sim</parent>
+  <regex>WRITE from (\S+): (\w+)\[(\d+)\]</regex>
+  <order>srcip, mb_object, mb_address</order>
+</decoder>

@@ -1,0 +1,54 @@
+<!--
+  DRAFT Wazuh local rules for modbus-mirage telemetry.
+  Rule IDs use the 100000+ local range. Levels and frequency/timeframe values
+  are STARTING POINTS: validate against captured attack + benign logs and tune.
+  See ../../../rules/ for the per-rule writeups.
+-->
+<group name="modbus,ics,">
+
+  <!-- Base: a decision object from the Level 3 gateway JSON log -->
+  <rule id="100100" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="event">decision</field>
+    <description>Modbus gateway decision event</description>
+  </rule>
+
+  <!-- 1. Unauthorized write: denied write from an untrusted source -->
+  <rule id="100101" level="10">
+    <if_sid>100100</if_sid>
+    <field name="reason">untrusted-ip</field>
+    <description>Modbus unauthorized write attempt from untrusted source $(src)</description>
+    <mitre>
+      <id>T0855</id>
+      <id>T0836</id>
+    </mitre>
+  </rule>
+
+  <!-- 2. Register scan: many requests from one source in a short window -->
+  <rule id="100102" level="10" frequency="8" timeframe="20">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_field>src</same_field>
+    <description>Possible Modbus register scan / recon from $(src)</description>
+    <mitre>
+      <id>T0846</id>
+    </mitre>
+  </rule>
+
+  <!-- 3. Request flood: higher-rate burst from one source -->
+  <rule id="100103" level="12" frequency="30" timeframe="10">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_field>src</same_field>
+    <description>Possible Modbus request flood / DoS from $(src)</description>
+    <mitre>
+      <id>T0814</id>
+    </mitre>
+  </rule>
+
+  <!-- Corroborating: the gateway raised its own alert -->
+  <rule id="100104" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="event">alert</field>
+    <description>Modbus gateway self-reported alert: $(type) from $(src)</description>
+  </rule>
+
+</group>

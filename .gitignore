@@ -1,0 +1,12 @@
+# Local SIEM / working data (commit only curated samples under data/)
+*.tmp
+*.swp
+.DS_Store
+.vscode/
+.idea/
+
+# Large or local-only captures (keep curated samples tracked explicitly)
+data/pcaps/*.pcap
+data/pcaps/*.pcapng
+!data/pcaps/sample*.pcap
+!data/pcaps/sample*.pcapng

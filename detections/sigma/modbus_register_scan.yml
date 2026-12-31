@@ -1,0 +1,20 @@
+# DRAFT Sigma rule. Tune count/timeframe above normal polling before use.
+title: Modbus Register Scan / Reconnaissance
+id: 00000000-0000-0000-0000-000000000002
+status: experimental
+description: A single source issued many Modbus requests in a short window, consistent with enumeration or ACL probing.
+references:
+  - https://github.com/krnlbash/modbus-mirage
+logsource:
+  product: modbus_mirage
+  service: gateway
+detection:
+  selection:
+    event: decision
+  timeframe: 20s
+  condition: selection | count() by src >= 8
+falsepositives:
+  - Legitimate operator performing a one-off full register read
+level: medium
+tags:
+  - attack.t0846
