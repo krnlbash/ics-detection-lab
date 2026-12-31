@@ -24,13 +24,13 @@ fires and when it would mislead.
 
 | Source | What it gives | How to produce it |
 |--------|---------------|-------------------|
-| L3 gateway JSON log | per-request decision + alert objects (`event`, `src`, `fc`, `addr`, `qty`, `action`, `reason`, `type`) | run `modbus_gateway_l3 ... | tee gateway.jsonl` |
+| L3 gateway ECS log | decision + alert objects (`event.action`, `event.outcome`, `source.ip`, `modbus.function_code`, `modbus.address`, `modbus.quantity`, `modbus.reason`) | run `modbus_gateway_l3 ... | tee gateway.jsonl` (schema: modbus-mirage docs/telemetry.md) |
 | `track_sim` console log | writes tagged with source IP | run `track_sim` and capture stdout |
 | packet capture (optional) | raw Modbus TCP frames | `tshark -i lo -f "tcp port 15020" -w data/pcaps/sampleNN.pcap` |
 
-Wazuh decodes JSON logs natively, so gateway fields are addressable as
-`data.event`, `data.action`, `data.reason`, and so on. That makes the JSON log
-the easiest first data source.
+Wazuh decodes the nested ECS JSON natively, so gateway fields are addressable
+as `data.event.action`, `data.source.ip`, `data.modbus.reason`, and so on. That
+makes the gateway log the easiest first data source.
 
 ## Offline logic check
 

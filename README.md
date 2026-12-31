@@ -35,7 +35,7 @@ Zeek that reads the traffic directly. Per-detection writeups are in
 ## Data sources
 
 - **Network traffic** via Zeek's Modbus analyzer ([`detections/zeek/`](detections/zeek/)): the sensor view, needs no logs from the target.
-- **Gateway JSON log** from modbus-mirage's Level 3 gateway (one object per request decision and per alert).
+- **Gateway ECS log** from modbus-mirage's Level 3 gateway: Elastic Common Schema JSON, one object per request decision and per alert (schema: modbus-mirage `docs/telemetry.md`).
 - `track_sim` write log, and optionally a packet capture.
 
 How the data is produced and how a detection is developed and tested is in

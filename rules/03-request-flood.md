@@ -8,7 +8,7 @@ Summary: a source sends requests far faster than any legitimate client.
 ```
 
 ## Data source
-Level 3 gateway JSON log: many decision objects from one `src` in a short
+Level 3 gateway JSON log: many decision objects from one `source.ip` in a short
 window.
 
 Important: `fuzz` from an untrusted client does NOT exercise the gateway's write
@@ -19,7 +19,7 @@ keys on request *rate*, not on the rate-limiter, so it works regardless of who
 the source is.
 
 ## Detection logic
-Frequency rule: 20 or more decisions from the same `src` within 5 seconds (tune
+Frequency rule: 20 or more decisions from the same `source.ip` within 5 seconds (tune
 above the busiest legitimate client). Counts every decision, allowed or denied,
 so it fires on raw volume. See rule 100103 and
 `detections/sigma/modbus_request_flood.yml`.

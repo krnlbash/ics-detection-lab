@@ -1,15 +1,15 @@
-"""Reference implementation of the detection logic, kept in one place so the
-offline check and the test suite agree. This mirrors the committed Sigma/Wazuh
-rules; it is a logic model for testing, not a SIEM.
+"""Reference implementation of the detection logic over the gateway's ECS
+telemetry (see modbus-mirage docs/telemetry.md). Kept in one place so the
+offline check and the test suite agree; a logic model for testing, not a SIEM.
 """
 import json, datetime
 
-BULK_THRESHOLD = 10          # read qty treated as a block read
-FLOOD_COUNT, FLOOD_WINDOW = 20, 5      # decisions / seconds from one source
+BULK_THRESHOLD = 10
+FLOOD_COUNT, FLOOD_WINDOW = 20, 5
 OPCUA_FAIL_COUNT, OPCUA_FAIL_WINDOW = 5, 30
 
-READ_FC = {1, 2, 3, 4}
-WRITE_FC = {5, 6, 15, 16}
+GATEWAY_DATASET = "modbus_mirage.gateway"
+OPCUA_DATASET = "opcua.server"
 PROTECTED_ADDR = {16, 17, 100, 101}
 
 
@@ -18,15 +18,28 @@ def load(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def _get(e, path, default=None):
+    cur = e
+    for key in path.split("."):
+        if not isinstance(cur, dict) or key not in cur:
+            return default
+        cur = cur[key]
+    return cur
+
+
 def _ts(e):
-    return datetime.datetime.fromisoformat(e["ts"])
+    return datetime.datetime.fromisoformat(e["@timestamp"])
+
+
+def _is_decision(e):
+    return _get(e, "event.dataset") == GATEWAY_DATASET and _get(e, "event.kind") == "event"
 
 
 def _rate_exceeds(events, match, window, count):
     by_src = {}
     for e in events:
         if match(e):
-            by_src.setdefault(e.get("src"), []).append(_ts(e))
+            by_src.setdefault(_get(e, "source.ip"), []).append(_ts(e))
     for times in by_src.values():
         times.sort()
         for i, t0 in enumerate(times):
@@ -36,30 +49,31 @@ def _rate_exceeds(events, match, window, count):
 
 
 def unauthorized_write(events):
-    return any(e.get("event") == "decision" and e.get("reason") == "untrusted-ip"
+    return any(_is_decision(e) and _get(e, "modbus.reason") == "untrusted-ip"
                for e in events)
 
 
 def bulk_read(events):
-    return any(e.get("event") == "decision" and e.get("fc") in READ_FC
-               and int(e.get("qty", 0)) >= BULK_THRESHOLD
+    return any(_is_decision(e) and _get(e, "event.action") == "modbus-read"
+               and int(_get(e, "modbus.quantity", 0)) >= BULK_THRESHOLD
                for e in events)
 
 
 def critical_write(events):
-    return any(e.get("event") == "decision" and e.get("fc") in WRITE_FC
-               and int(e.get("addr", -1)) in PROTECTED_ADDR
+    return any(_is_decision(e) and _get(e, "event.action") == "modbus-write"
+               and int(_get(e, "modbus.address", -1)) in PROTECTED_ADDR
                for e in events)
 
 
 def request_flood(events):
-    return _rate_exceeds(events, lambda e: e.get("event") == "decision",
-                         FLOOD_WINDOW, FLOOD_COUNT)
+    return _rate_exceeds(events, _is_decision, FLOOD_WINDOW, FLOOD_COUNT)
 
 
 def opcua_auth_burst(events):
-    return _rate_exceeds(events, lambda e: e.get("event") == "auth-failure",
-                         OPCUA_FAIL_WINDOW, OPCUA_FAIL_COUNT)
+    return _rate_exceeds(
+        events,
+        lambda e: _get(e, "event.dataset") == OPCUA_DATASET and _get(e, "event.outcome") == "failure",
+        OPCUA_FAIL_WINDOW, OPCUA_FAIL_COUNT)
 
 
 RULES = {

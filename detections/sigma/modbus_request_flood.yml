@@ -11,7 +11,8 @@ logsource:
   service: gateway
 detection:
   selection:
-    event: decision
+    event.dataset: modbus_mirage.gateway
+    event.kind: event
   condition: selection
 level: informational
 ---
@@ -29,7 +30,7 @@ correlation:
   rules:
     - modbus_decision
   group-by:
-    - src
+    - source.ip
   timespan: 5s
   condition:
     gte: 20

@@ -17,7 +17,7 @@ anyone else). Either way the signal is: a write function code aimed at
 SYSTEM_MODE (100), WATCHDOG (101), OPERATOR_LOCKOUT (16) or ALARM_SILENCED (17).
 
 ## Detection logic
-Alert on a write (`fc` 5/6/15/16) whose `addr` is a protected address. See
+Alert on a write (`event.action` = `modbus-write`) whose `modbus.address` is a protected address. See
 `detections/wazuh/rules/modbus_rules.xml` (rule 100105),
 `detections/sigma/modbus_critical_write.yml`, and the `Critical_Write` notice in
 `detections/zeek/modbus-mirage.zeek`.

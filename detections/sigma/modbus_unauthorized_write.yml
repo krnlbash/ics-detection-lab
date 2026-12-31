@@ -10,9 +10,9 @@ logsource:
   service: gateway
 detection:
   selection:
-    event: decision
-    action: DENY
-    reason: untrusted-ip
+    event.dataset: modbus_mirage.gateway
+    event.action: modbus-write
+    modbus.reason: untrusted-ip
   condition: selection
 falsepositives:
   - Trusted console connecting from an unexpected IP

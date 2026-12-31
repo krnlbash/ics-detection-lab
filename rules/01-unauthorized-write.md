@@ -13,13 +13,13 @@ send.
 
 ## Data source
 Level 3 gateway JSON log. A denied write appears as a decision object with
-`action = DENY` and `reason = untrusted-ip`. (On the raw `track_sim` log the
+`event.outcome` of `failure` and `modbus.reason` of `untrusted-ip`. (On the raw `track_sim` log the
 same event is a `WRITE from <ip>` line, used when there is no gateway.)
 
 ## Detection logic
 Alert on any write function code (5, 6, 15, 16) from a source that is not the
-trusted console, i.e. a gateway decision with `data.action = DENY` and
-`data.reason = untrusted-ip`. Maps to `detections/wazuh/rules/modbus_rules.xml`
+trusted console, i.e. a gateway decision whose `event.action` is
+`modbus-write` and `modbus.reason` is `untrusted-ip`. Maps to `detections/wazuh/rules/modbus_rules.xml`
 (rule 100101) and `detections/sigma/modbus_unauthorized_write.yml`.
 
 ## Example alert

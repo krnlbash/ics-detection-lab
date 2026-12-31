@@ -1,2 +1,2 @@
-{"ts":"2026-12-31T00:21:00","event":"decision","src":"127.0.0.2","fc":6,"addr":0,"qty":1,"action":"ALLOW","reason":"policy-ok"}
-{"ts":"2026-12-31T00:21:05","event":"decision","src":"127.0.0.2","fc":16,"addr":0,"qty":4,"action":"ALLOW","reason":"policy-ok"}
+{"@timestamp": "2026-12-31T00:21:00", "event": {"module": "modbus_mirage", "dataset": "modbus_mirage.gateway", "kind": "event", "category": ["network"], "type": ["access"], "action": "modbus-write", "outcome": "success"}, "source": {"ip": "127.0.0.2"}, "modbus": {"function_code": 6, "address": 0, "quantity": 1, "decision": "ALLOW", "reason": "policy-ok"}}
+{"@timestamp": "2026-12-31T00:21:05", "event": {"module": "modbus_mirage", "dataset": "modbus_mirage.gateway", "kind": "event", "category": ["network"], "type": ["access"], "action": "modbus-write", "outcome": "success"}, "source": {"ip": "127.0.0.2"}, "modbus": {"function_code": 16, "address": 0, "quantity": 4, "decision": "ALLOW", "reason": "policy-ok"}}

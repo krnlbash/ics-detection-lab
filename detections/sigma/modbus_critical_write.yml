@@ -2,9 +2,9 @@ title: Modbus Write To Protected Register Or Coil
 id: 7b2c1a60-0000-4a00-9000-000000000004
 status: experimental
 description: >
-  A Modbus write targeted a protected address: SYSTEM_MODE (100),
-  WATCHDOG (101), OPERATOR_LOCKOUT (16), or ALARM_SILENCED (17). These change
-  the operating mode or suppress control/alerting; no routine client writes them.
+  A Modbus write targeted a protected address: SYSTEM_MODE (100), WATCHDOG
+  (101), OPERATOR_LOCKOUT (16) or ALARM_SILENCED (17). These change the
+  operating mode or suppress control/alerting; no routine client writes them.
 references:
   - https://github.com/krnlbash/modbus-mirage
 author: krnlbash
@@ -13,13 +13,9 @@ logsource:
   service: gateway
 detection:
   selection:
-    event: decision
-    fc:
-      - 5
-      - 6
-      - 15
-      - 16
-    addr:
+    event.dataset: modbus_mirage.gateway
+    event.action: modbus-write
+    modbus.address:
       - 16
       - 17
       - 100

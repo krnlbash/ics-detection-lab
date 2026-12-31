@@ -13,10 +13,10 @@ everything.
 Level 3 gateway JSON log. Through the gateway, `enumerate` is only a handful of
 requests, because the toolkit reads in large blocks: 32 coils, 100 + 28 holding
 registers, 16 input registers. So the useful signal is not request *count*, it
-is that a single read carries a large `qty`.
+is that a single read carries a large `modbus.quantity`.
 
 ## Detection logic
-Alert on a read function code (`fc` 1-4) whose `qty` is a whole block (>= 10).
+Alert on a read (`event.action` = `modbus-read`) whose `modbus.quantity` is a whole block (>= 10).
 See `detections/wazuh/rules/modbus_rules.xml` (rule 100102) and
 `detections/sigma/modbus_register_scan.yml`.
 
@@ -30,7 +30,7 @@ TODO: capture the fired Wazuh alert and screenshot into `../screenshots/`.
 ## False positives
 To document and tune:
 - A legitimate HMI or historian doing a block read at startup looks identical.
-  Decide the honest separator: allowlist known pollers, raise the `qty`
+  Decide the honest separator: allowlist known pollers, raise the `modbus.quantity`
   threshold to above the largest legitimate read, or require repetition.
 - State the threshold you picked and why.
 

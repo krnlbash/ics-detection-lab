@@ -18,7 +18,7 @@ rule assumes auth-failure logging is enabled or normalized into the
 `auth-failure` event used by `data/logs/sample_opcua_auth_failure.jsonl`.
 
 ## Detection logic
-Correlation: 5 or more `auth-failure` events from the same `src` within 30
+Correlation: 5 or more `auth-failure` events from the same `source.ip` within 30
 seconds. See `detections/sigma/modbus_opcua_auth_failure.yml`.
 
 ## Example alert
