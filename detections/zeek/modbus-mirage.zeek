@@ -77,7 +77,7 @@ function note_bulk(c: connection, quantity: count, what: string, start_address: 
     }
 
 # ---- writes (unauthorized-write detection) ----
-event modbus_write_single_coil_request(c: connection, headers: ModbusHeaders, address: count, value: bool)
+event modbus_write_single_coil_request(c: connection, headers: ModbusHeaders, address: count, value: count)
     {
     note_write(c, headers, "write single coil");
     if ( address in protected_coils )

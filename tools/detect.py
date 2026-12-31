@@ -51,7 +51,8 @@ def _rate_exceeds(events, match, window, count):
 
 
 def unauthorized_write(events):
-    return any(_is_decision(e) and _get(e, "modbus.reason") == "untrusted-ip"
+    return any(_is_decision(e) and _get(e, "event.action") == "modbus-write"
+               and _get(e, "modbus.reason") == "untrusted-ip"
                for e in events)
 
 
