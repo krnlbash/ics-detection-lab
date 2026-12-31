@@ -24,7 +24,8 @@ why the rule fires, and when it should not?
 | 1 | Unauthorized write | spoof-iff / spoof-track / kill-track / ghost-track | Unauthorized Command Message (T0855), Modify Parameter (T0836) |
 | 2 | Bulk read (enumeration) | enumerate | Remote System Discovery (T0846) |
 | 3 | Request flood | fuzz / rapid requests | Denial of Service (T0814) |
-| 4 | OPC-UA auth failure burst | repeated anonymous / bad-credential OPC-UA sessions | Valid Accounts (T0859, attempted) |
+| 4 | Critical register/coil write | set-mode / lockout / silence-alarm | Change Operating Mode (T0858), Alarm Suppression (T0878), Denial of View (T0815) |
+| 5 | OPC-UA auth failure burst | repeated anonymous / bad-credential OPC-UA sessions | Valid Accounts (T0859, attempted) |
 
 Each detection is written for two places: a **gateway-log rule** (Wazuh XML and
 a vendor-neutral Sigma rule) and, for the Modbus ones, a **network rule** for

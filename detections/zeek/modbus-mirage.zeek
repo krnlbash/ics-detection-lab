@@ -18,6 +18,7 @@ export {
         Unauthorized_Write,   ## a write from a host that is not the trusted console
         Bulk_Read,            ## one read pulling a whole block (enumeration)
         Request_Flood,        ## too many requests from one host in the window
+        Critical_Write,       ## a write to a protected register/coil
     };
 
     ## Ports to treat as Modbus (the lab uses 15020-15022, not just 502).
@@ -28,6 +29,10 @@ export {
 
     ## A single read of this many items or more is treated as a block read.
     const bulk_read_threshold: count = 10 &redef;
+
+    ## Protected coils/registers that no routine client should write.
+    const protected_coils: set[count] = { 16, 17 } &redef;
+    const protected_registers: set[count] = { 100, 101 } &redef;
 
     ## Flood: this many requests from one source within the interval.
     const flood_threshold: count = 20 &redef;
@@ -73,10 +78,24 @@ function note_bulk(c: connection, quantity: count, what: string, start_address: 
 
 # ---- writes (unauthorized-write detection) ----
 event modbus_write_single_coil_request(c: connection, headers: ModbusHeaders, address: count, value: bool)
-    { note_write(c, headers, "write single coil"); tick(c); }
+    {
+    note_write(c, headers, "write single coil");
+    if ( address in protected_coils )
+        NOTICE([$note=Critical_Write, $conn=c,
+                $msg=fmt("Modbus write to protected coil %d from %s", address, c$id$orig_h),
+                $identifier=cat(c$id$orig_h, address)]);
+    tick(c);
+    }
 
 event modbus_write_single_register_request(c: connection, headers: ModbusHeaders, address: count, value: count)
-    { note_write(c, headers, "write single register"); tick(c); }
+    {
+    note_write(c, headers, "write single register");
+    if ( address in protected_registers )
+        NOTICE([$note=Critical_Write, $conn=c,
+                $msg=fmt("Modbus write to protected register %d from %s", address, c$id$orig_h),
+                $identifier=cat(c$id$orig_h, address)]);
+    tick(c);
+    }
 
 event modbus_write_multiple_coils_request(c: connection, headers: ModbusHeaders, start_address: count, coils: ModbusCoils)
     { note_write(c, headers, "write multiple coils"); tick(c); }

@@ -10,6 +10,7 @@ validation is tracked per rule in `../rules/`.
 | spoof-iff / spoof-track / kill-track / ghost-track | Unauthorized Command Message (T0855), Modify Parameter (T0836) | `modbus_unauthorized_write` (Wazuh 100101 / Sigma) | `Unauthorized_Write` | yes |
 | enumerate | Remote System Discovery (T0846), Point and Tag Identification (T0861) | `modbus_bulk_read` (Wazuh 100102 / Sigma) | `Bulk_Read` | yes |
 | fuzz / rapid requests | Denial of Service (T0814) | `modbus_request_flood` (Wazuh 100103 / Sigma correlation) | `Request_Flood` | yes |
+| set-mode / lockout / silence-alarm (write to protected reg/coil) | Change Operating Mode (T0858), Alarm Suppression (T0878), Denial of View (T0815) | `modbus_critical_write` (Wazuh 100105 / Sigma) | `Critical_Write` | yes |
 | OPC-UA anonymous / bad-credential attempts | Valid Accounts (T0859, attempted) | `modbus_opcua_auth_failure` (Sigma correlation) | n/a (needs OPC-UA audit log) | yes |
 
 Data sources: the gateway-log rules read modbus-mirage's Level 3 gateway JSON;

@@ -1,0 +1,2 @@
+{"ts":"2026-12-31T01:00:00","event":"decision","src":"127.0.0.2","fc":6,"addr":100,"qty":1,"action":"DENY","reason":"out-of-range"}
+{"ts":"2026-12-31T01:00:02","event":"decision","src":"127.0.0.2","fc":5,"addr":16,"qty":1,"action":"DENY","reason":"out-of-range"}

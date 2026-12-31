@@ -9,6 +9,8 @@ FLOOD_COUNT, FLOOD_WINDOW = 20, 5      # decisions / seconds from one source
 OPCUA_FAIL_COUNT, OPCUA_FAIL_WINDOW = 5, 30
 
 READ_FC = {1, 2, 3, 4}
+WRITE_FC = {5, 6, 15, 16}
+PROTECTED_ADDR = {16, 17, 100, 101}
 
 
 def load(path):
@@ -44,6 +46,12 @@ def bulk_read(events):
                for e in events)
 
 
+def critical_write(events):
+    return any(e.get("event") == "decision" and e.get("fc") in WRITE_FC
+               and int(e.get("addr", -1)) in PROTECTED_ADDR
+               for e in events)
+
+
 def request_flood(events):
     return _rate_exceeds(events, lambda e: e.get("event") == "decision",
                          FLOOD_WINDOW, FLOOD_COUNT)
@@ -57,6 +65,7 @@ def opcua_auth_burst(events):
 RULES = {
     "unauthorized_write": unauthorized_write,
     "bulk_read": bulk_read,
+    "critical_write": critical_write,
     "request_flood": request_flood,
     "opcua_auth_burst": opcua_auth_burst,
 }

@@ -52,6 +52,20 @@
     </mitre>
   </rule>
 
+  <!-- 4. Critical write: a write targeting a protected register/coil
+       (SYSTEM_MODE 100, WATCHDOG 101, OPERATOR_LOCKOUT 16, ALARM_SILENCED 17). -->
+  <rule id="100105" level="12">
+    <if_sid>100100</if_sid>
+    <field name="fc" type="pcre2">^(5|6|15|16)$</field>
+    <field name="addr" type="pcre2">^(16|17|100|101)$</field>
+    <description>Modbus write to protected address $(addr) from $(src)</description>
+    <mitre>
+      <id>T0858</id>
+      <id>T0878</id>
+      <id>T0815</id>
+    </mitre>
+  </rule>
+
   <!-- Corroborating: the gateway raised its own alert (recon quarantine or
        write-rate throttle). Independent of the rules above, useful to confirm
        them, but do not rely on it alone, it is the control's own verdict. -->
