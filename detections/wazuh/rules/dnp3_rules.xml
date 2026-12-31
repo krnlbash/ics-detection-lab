@@ -1,0 +1,16 @@
+<!--
+  DRAFT Wazuh local rules for the DNP3 outstation ECS telemetry
+  (dataset dnp3.outstation). Validate and tune against captured logs.
+-->
+<group name="dnp3,ics,">
+  <rule id="100106" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="event.dataset">dnp3.outstation</field>
+    <field name="event.action" type="pcre2">^dnp3-(operate|write)$</field>
+    <description>DNP3 unauthenticated control ($(event.action)) index $(dnp3.index) from $(source.ip)</description>
+    <mitre>
+      <id>T0855</id>
+      <id>T0831</id>
+    </mitre>
+  </rule>
+</group>

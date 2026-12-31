@@ -6,5 +6,6 @@
   "sample_trusted_write.jsonl": "benign",
   "sample_benign_poll.jsonl": "benign",
   "sample_benign_single_reads.jsonl": "benign",
-  "sample_critical_write.jsonl": "critical_write"
+  "sample_critical_write.jsonl": "critical_write",
+  "sample_dnp3_operate.jsonl": "dnp3_unauthorized_operate"
 }

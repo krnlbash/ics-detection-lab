@@ -1,0 +1,23 @@
+title: DNP3 Unauthenticated Control (Operate/Write)
+id: 7b2c1a60-0000-4a00-9000-000000000030
+status: experimental
+description: >
+  A DNP3 control command (DIRECT OPERATE or WRITE) reached the outstation.
+  Base DNP3 has no authentication, so any reachable master can issue control;
+  a control command from an unexpected master is high-value.
+references:
+  - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+logsource:
+  product: dnp3_mirage
+  service: outstation
+detection:
+  selection:
+    event.dataset: dnp3.outstation
+    event.action:
+      - dnp3-operate
+      - dnp3-write
+  condition: selection
+falsepositives:
+  - Control from the legitimate SCADA master (allowlist its source)
+level: high

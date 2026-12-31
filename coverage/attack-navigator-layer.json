@@ -47,6 +47,11 @@
       "techniqueID": "T0815",
       "score": 100,
       "comment": "critical-write rule (lockout)"
+    },
+    {
+      "techniqueID": "T0831",
+      "score": 100,
+      "comment": "dnp3 unauthorized-operate rule"
     }
   ],
   "gradient": {

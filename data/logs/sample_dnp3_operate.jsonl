@@ -1,0 +1,2 @@
+{"@timestamp":"2026-12-31T02:00:00","event":{"module":"dnp3_mirage","dataset":"dnp3.outstation","kind":"event","category":["network"],"type":["access"],"action":"dnp3-operate","outcome":"success"},"source":{"ip":"127.0.0.1"},"dnp3":{"function_code":5,"index":0,"value":1234}}
+{"@timestamp":"2026-12-31T02:00:03","event":{"module":"dnp3_mirage","dataset":"dnp3.outstation","kind":"event","category":["network"],"type":["access"],"action":"dnp3-write","outcome":"success"},"source":{"ip":"127.0.0.1"},"dnp3":{"function_code":2,"index":1,"value":7}}

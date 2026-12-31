@@ -3,7 +3,7 @@
 [![detections](https://github.com/krnlbash/ics-detection-lab/actions/workflows/detections.yml/badge.svg)](https://github.com/krnlbash/ics-detection-lab/actions/workflows/detections.yml)
 
 Detection engineering for industrial control system (ICS) protocols. This repo
-holds detection rules for attacks against Modbus TCP (and OPC-UA), developed and
+holds detection rules for attacks against Modbus TCP (plus OPC-UA and DNP3), developed and
 tested against a simulated target. Every detection is documented with the attack
 that triggers it, the alert it produces, a false-positive analysis, and a MITRE
 ATT&CK for ICS mapping.
@@ -26,6 +26,7 @@ why the rule fires, and when it should not?
 | 3 | Request flood | fuzz / rapid requests | Denial of Service (T0814) |
 | 4 | Critical register/coil write | set-mode / lockout / silence-alarm | Change Operating Mode (T0858), Alarm Suppression (T0878), Denial of View (T0815) |
 | 5 | OPC-UA auth failure burst | repeated anonymous / bad-credential OPC-UA sessions | Valid Accounts (T0859, attempted) |
+| 6 | DNP3 unauthenticated control | DNP3 operate / write | Unauthorized Command Message (T0855), Manipulation of Control (T0831) |
 
 Each detection is written for two places: a **gateway-log rule** (Wazuh XML and
 a vendor-neutral Sigma rule) and, for the Modbus ones, a **network rule** for

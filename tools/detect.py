@@ -10,6 +10,7 @@ OPCUA_FAIL_COUNT, OPCUA_FAIL_WINDOW = 5, 30
 
 GATEWAY_DATASET = "modbus_mirage.gateway"
 OPCUA_DATASET = "opcua.server"
+DNP3_DATASET = "dnp3.outstation"
 PROTECTED_ADDR = {16, 17, 100, 101}
 
 
@@ -65,6 +66,12 @@ def critical_write(events):
                for e in events)
 
 
+def dnp3_unauthorized_operate(events):
+    return any(_get(e, "event.dataset") == DNP3_DATASET
+               and _get(e, "event.action") in ("dnp3-operate", "dnp3-write")
+               for e in events)
+
+
 def request_flood(events):
     return _rate_exceeds(events, _is_decision, FLOOD_WINDOW, FLOOD_COUNT)
 
@@ -82,6 +89,7 @@ RULES = {
     "critical_write": critical_write,
     "request_flood": request_flood,
     "opcua_auth_burst": opcua_auth_burst,
+    "dnp3_unauthorized_operate": dnp3_unauthorized_operate,
 }
 
 
