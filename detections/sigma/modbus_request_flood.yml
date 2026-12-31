@@ -1,8 +1,11 @@
-# DRAFT Sigma rule. Tune count/timeframe to separate abuse from busy polling.
-title: Modbus Request Flood / Denial of Service
+# DRAFT Sigma rule. Tune count/timeframe to sit above the busiest legitimate
+# client before use.
+title: Modbus Request Flood
 id: 00000000-0000-0000-0000-000000000003
 status: experimental
-description: A single source sent Modbus requests at a rate far above normal client behavior.
+description: >
+  A single source sent Modbus requests at a rate far above normal client
+  behavior. Counts every decision, so it fires on raw volume, not content.
 references:
   - https://github.com/krnlbash/modbus-mirage
 logsource:
@@ -11,10 +14,10 @@ logsource:
 detection:
   selection:
     event: decision
-  timeframe: 10s
-  condition: selection | count() by src >= 30
+  timeframe: 5s
+  condition: selection | count() by src >= 20
 falsepositives:
-  - Tight but legitimate polling loop, or a burst after reconnect
+  - A tight but legitimate polling loop, or a burst of requests after reconnect
 level: high
 tags:
   - attack.t0814

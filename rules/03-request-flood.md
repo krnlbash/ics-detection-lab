@@ -1,7 +1,6 @@
 # 3 - Request flood
 
-Summary: a source sends requests far faster than any legitimate client,
-degrading the target (and, in this lab, exercising the gateway's rate limiter).
+Summary: a source sends requests far faster than any legitimate client.
 
 ## Attack
 ```bash
@@ -9,23 +8,30 @@ degrading the target (and, in this lab, exercising the gateway's rate limiter).
 ```
 
 ## Data source
-Level 3 gateway JSON log: a high rate of decision objects from one `src`,
-including `reason = rate-limited` and `type = rate_limit` alert objects once the
-gateway's token bucket drains.
+Level 3 gateway JSON log: many decision objects from one `src` in a short
+window.
+
+Important: `fuzz` from an untrusted client does NOT exercise the gateway's write
+rate limiter. That limiter only applies to writes the policy would otherwise
+allow (a trusted console), so an untrusted flood is denied as `untrusted-ip` /
+`out-of-range` and trips the `recon` quarantine instead. This rule therefore
+keys on request *rate*, not on the rate-limiter, so it works regardless of who
+the source is.
 
 ## Detection logic
-Frequency rule with a higher threshold than the scan rule: M or more requests
-from the same `data.src` within a short timeframe. Can also fire directly on the
-gateway's own `data.type = rate_limit` alert as a corroborating signal. Maps to
-rule 100103 and `detections/sigma/modbus_request_flood.yml`.
+Frequency rule: 20 or more decisions from the same `src` within 5 seconds (tune
+above the busiest legitimate client). Counts every decision, allowed or denied,
+so it fires on raw volume. See rule 100103 and
+`detections/sigma/modbus_request_flood.yml`.
 
 ## Example alert
-TODO: screenshot + raw alert.
+TODO: capture the fired alert and screenshot.
 
 ## False positives
-TODO (own this section):
-- A tight but legitimate polling loop, or a burst after reconnect. Decide the
-  rate that separates abuse from a busy-but-valid client, and justify it.
+To document and tune:
+- A tight but legitimate polling loop, or a burst after a client reconnects.
+  Pick the rate that separates abuse from a busy-but-valid client and justify
+  it against a captured baseline.
 
 ## MITRE ATT&CK for ICS
 Inhibit Response Function: Denial of Service (T0814).

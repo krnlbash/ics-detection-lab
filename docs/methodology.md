@@ -32,6 +32,17 @@ Wazuh decodes JSON logs natively, so gateway fields are addressable as
 `data.event`, `data.action`, `data.reason`, and so on. That makes the JSON log
 the easiest first data source.
 
+## Offline logic check
+
+Before porting a rule to a live SIEM, `tools/check_rules.py` runs the matching
+logic of each rule against the fixtures in `data/logs/` and confirms every
+attack fixture fires its own rule and the benign fixture fires nothing. It is a
+fast smoke test of the logic, not a SIEM run; real validation is in Wazuh.
+
+```bash
+python tools/check_rules.py
+```
+
 ## Detection writeup template
 
 Each file in `../rules/` follows this shape:

@@ -1,0 +1,4 @@
+{"ts":"2026-12-31T00:17:01","event":"decision","src":"127.0.0.1","fc":1,"addr":0,"qty":32,"action":"ALLOW","reason":"policy-ok"}
+{"ts":"2026-12-31T00:17:01","event":"decision","src":"127.0.0.1","fc":3,"addr":0,"qty":100,"action":"ALLOW","reason":"policy-ok"}
+{"ts":"2026-12-31T00:17:01","event":"decision","src":"127.0.0.1","fc":3,"addr":100,"qty":28,"action":"ALLOW","reason":"policy-ok"}
+{"ts":"2026-12-31T00:17:01","event":"decision","src":"127.0.0.1","fc":4,"addr":0,"qty":16,"action":"ALLOW","reason":"policy-ok"}

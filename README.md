@@ -60,5 +60,4 @@ ics-detection-lab/
 ## Status
 
 Work in progress. Detections are being built and tuned; validated thresholds
-and alert screenshots land as each rule is confirmed. The CV line for this work
-goes on paper only once the alerts actually fire.
+and alert screenshots land as each rule is confirmed.

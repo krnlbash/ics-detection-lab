@@ -26,7 +26,7 @@ trusted console, i.e. a gateway decision with `data.action = DENY` and
 TODO: capture the fired Wazuh alert + screenshot into `../screenshots/`.
 
 ## False positives
-TODO (own this section):
+To document and tune:
 - A legitimate write from the trusted console must NOT alert. Confirm with a
   `--bind-ip 127.0.0.2` write.
 - Consider: a console whose IP changed, a maintenance window. How would the

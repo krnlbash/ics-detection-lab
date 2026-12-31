@@ -1,38 +1,42 @@
-# 2 - Register scan
+# 2 - Enumeration (bulk read)
 
-Summary: a single source reads across many coils/registers (or probes the
-write-policy boundary) in a short window, the signature of enumeration or
-access-control reconnaissance.
+Summary: a client reads whole blocks of the register/coil map, the signature of
+enumeration. A normal poll reads a few named points; enumeration pulls
+everything.
 
 ## Attack
 ```bash
 ./build/modbus_toolkit 127.0.0.1 15022 enumerate
-./build/modbus_toolkit 127.0.0.1 15022 probe-acl
 ```
 
 ## Data source
-Level 3 gateway JSON log: a burst of decision objects from one `src`, across
-many distinct `addr` values (and, for probe-acl, repeated `DENY`s).
+Level 3 gateway JSON log. Through the gateway, `enumerate` is only a handful of
+requests, because the toolkit reads in large blocks: 32 coils, 100 + 28 holding
+registers, 16 input registers. So the useful signal is not request *count*, it
+is that a single read carries a large `qty`.
 
 ## Detection logic
-Frequency rule: N or more requests from the same `data.src` within T seconds
-(tune N/T to sit above normal polling). A variant keys on distinct `addr`
-breadth rather than raw count. Maps to rule 100102 and
+Alert on a read function code (`fc` 1-4) whose `qty` is a whole block (>= 10).
+See `detections/wazuh/rules/modbus_rules.xml` (rule 100102) and
 `detections/sigma/modbus_register_scan.yml`.
 
+Note on `probe-acl`: its reconnaissance is a spread of denied *writes*, so it is
+caught by rule 1 (unauthorized write) and corroborated by the gateway's own
+`recon` alert (rule 100104), not by this rule.
+
 ## Example alert
-TODO: screenshot + raw alert.
+TODO: capture the fired Wazuh alert and screenshot into `../screenshots/`.
 
 ## False positives
-TODO (own this section):
-- A legitimate HMI/operator doing a one-off full read looks identical to a
-  scan. This is the hardest FP in the repo. Options to discuss: baseline the
-  normal read rate, allowlist known poller IPs, key on denied/anomalous reads
-  only, or require breadth AND rate.
+To document and tune:
+- A legitimate HMI or historian doing a block read at startup looks identical.
+  Decide the honest separator: allowlist known pollers, raise the `qty`
+  threshold to above the largest legitimate read, or require repetition.
+- State the threshold you picked and why.
 
 ## MITRE ATT&CK for ICS
-Discovery: Remote System Discovery (T0846) (also Point and Tag Identification
-T0861 for enumeration of named points).
+Discovery: Remote System Discovery (T0846) (also Point and Tag Identification,
+T0861, for enumerating named points).
 
 ## Status
 draft
