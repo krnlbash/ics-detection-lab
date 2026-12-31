@@ -1,0 +1,22 @@
+{
+  "name": "modbus-mirage detection coverage",
+  "versions": { "attack": "14", "navigator": "4.9.1", "layer": "4.5" },
+  "domain": "ics-attack",
+  "description": "Techniques covered by the ics-detection-lab rules against modbus-mirage attacks. Scores: 100 = detected, 50 = partial.",
+  "techniques": [
+    { "techniqueID": "T0855", "score": 100, "comment": "unauthorized-write rule (gateway log + Zeek)" },
+    { "techniqueID": "T0836", "score": 100, "comment": "unauthorized-write rule" },
+    { "techniqueID": "T0846", "score": 100, "comment": "bulk-read rule (gateway log + Zeek)" },
+    { "techniqueID": "T0861", "score": 50, "comment": "partial, via bulk-read" },
+    { "techniqueID": "T0814", "score": 100, "comment": "request-flood rule (gateway log + Zeek)" }
+  ],
+  "gradient": {
+    "colors": ["#ffe0e0", "#ff6666"],
+    "minValue": 0,
+    "maxValue": 100
+  },
+  "legendItems": [
+    { "label": "detected", "color": "#ff6666" },
+    { "label": "partial", "color": "#ffb3b3" }
+  ]
+}

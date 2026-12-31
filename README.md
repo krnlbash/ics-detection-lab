@@ -1,10 +1,12 @@
 # ics-detection-lab
 
+[![detections](https://github.com/krnlbash/ics-detection-lab/actions/workflows/detections.yml/badge.svg)](https://github.com/krnlbash/ics-detection-lab/actions/workflows/detections.yml)
+
 Detection engineering for industrial control system (ICS) protocols. This repo
-holds detection rules for attacks against Modbus TCP (and, over time, other OT
-protocols), developed and tested against a simulated target. Every detection is
-documented with the attack that triggers it, the alert it produces, a
-false-positive analysis, and a MITRE ATT&CK for ICS mapping.
+holds detection rules for attacks against Modbus TCP (and OPC-UA), developed and
+tested against a simulated target. Every detection is documented with the attack
+that triggers it, the alert it produces, a false-positive analysis, and a MITRE
+ATT&CK for ICS mapping.
 
 Attacks are generated with
 [modbus-mirage](https://github.com/krnlbash/modbus-mirage), a companion Modbus
@@ -19,45 +21,64 @@ why the rule fires, and when it should not?
 
 | # | Detection | Attack it catches | MITRE ATT&CK for ICS |
 |---|-----------|-------------------|----------------------|
-| 1 | Unauthorized write | track spoof / kill / ghost | Unauthorized Command Message (T0855), Modify Parameter (T0836) |
-| 2 | Register scan | enumerate / probe-acl | Remote System Discovery (T0846) |
-| 3 | Request flood | fuzz / rapid writes | Denial of Service (T0814) |
+| 1 | Unauthorized write | spoof-iff / spoof-track / kill-track / ghost-track | Unauthorized Command Message (T0855), Modify Parameter (T0836) |
+| 2 | Bulk read (enumeration) | enumerate | Remote System Discovery (T0846) |
+| 3 | Request flood | fuzz / rapid requests | Denial of Service (T0814) |
+| 4 | OPC-UA auth failure burst | repeated anonymous / bad-credential OPC-UA sessions | Valid Accounts (T0859, attempted) |
 
-Per-detection writeups are in [`rules/`](rules/). Rule sources are in
-[`detections/`](detections/).
+Each detection is written for two places: a **gateway-log rule** (Wazuh XML and
+a vendor-neutral Sigma rule) and, for the Modbus ones, a **network rule** for
+Zeek that reads the traffic directly. Per-detection writeups are in
+[`rules/`](rules/); rule sources are in [`detections/`](detections/).
 
 ## Data sources
 
-- Structured JSON logs from modbus-mirage's Level 3 gateway (one object per
-  request decision and per alert)
-- `track_sim` write log (each write tagged with its source IP)
-- Optional: packet capture read with a Modbus dissector
+- **Network traffic** via Zeek's Modbus analyzer ([`detections/zeek/`](detections/zeek/)): the sensor view, needs no logs from the target.
+- **Gateway JSON log** from modbus-mirage's Level 3 gateway (one object per request decision and per alert).
+- `track_sim` write log, and optionally a packet capture.
 
-How the data is produced and how each detection is developed and tested is in
-[`docs/methodology.md`](docs/methodology.md). The exact attack commands are in
+How the data is produced and how a detection is developed and tested is in
+[`docs/methodology.md`](docs/methodology.md). Attack commands are in
 [`attacks/README.md`](attacks/README.md).
 
-## Tooling
+## Testing and metrics
 
-Rules are authored for **Wazuh** (readable XML, committed here) and, where
-useful, also as vendor-neutral **Sigma** rules. Which SIEM a rule was validated
-in is noted in its writeup, not in a file or repo name.
+The detection logic is checked offline before it goes near a SIEM: a labeled
+dataset ([`dataset/`](dataset/)) drives a reference implementation
+([`tools/detect.py`](tools/detect.py)), and a pytest suite asserts each sample
+fires exactly its own rule. CI (`detections` workflow) also validates every
+Sigma rule and converts the simple ones to Splunk to prove portability.
+
+```bash
+python tools/check_rules.py     # fire table + precision/recall
+python -m pytest tests/ -q      # assertions
+```
+
+Precision/recall and threshold reasoning: [`docs/metrics.md`](docs/metrics.md).
+Technique coverage and a MITRE ATT&CK for ICS Navigator layer:
+[`coverage/`](coverage/).
 
 ## Layout
 
 ```
 ics-detection-lab/
   attacks/        how each attack is generated with modbus-mirage
-  data/           sample captured logs and pcaps
+  data/logs/      labeled sample logs (gateway JSON format)
+  dataset/        labels for the samples
   detections/
     wazuh/        Wazuh decoders + rules
-    sigma/        vendor-neutral Sigma rules
-  rules/          one writeup per detection (attack, logic, alert, FPs, MITRE)
+    sigma/        vendor-neutral Sigma rules (incl. correlation rules)
+    zeek/         network detection from Modbus traffic
+  rules/          one writeup per detection (attack, logic, FPs, MITRE)
+  tools/          reference logic + offline checker/metrics
+  tests/          pytest logic tests
+  coverage/       coverage matrix + ATT&CK Navigator layer
+  docs/           methodology, metrics
   screenshots/    alert evidence
-  docs/           methodology
 ```
 
 ## Status
 
-Work in progress. Detections are being built and tuned; validated thresholds
-and alert screenshots land as each rule is confirmed.
+Work in progress. The rule logic is tested offline and Sigma is CI-validated;
+live Wazuh/Zeek validation, tuned thresholds and alert screenshots land as each
+rule is confirmed. Each rule's `rules/` writeup carries its own status.

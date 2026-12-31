@@ -1,13 +1,12 @@
-# DRAFT Sigma rule. Validate field names against your ingested data and tune
-# the qty threshold against a real baseline before use.
 title: Modbus Bulk Read (Enumeration)
-id: 00000000-0000-0000-0000-000000000002
+id: 7b2c1a60-0000-4a00-9000-000000000002
 status: experimental
 description: >
-  A single Modbus read request pulled a whole block of coils/registers.
+  A single Modbus read request pulled a whole block of coils or registers.
   Enumeration reads the full map; a normal poll reads a handful of points.
 references:
   - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
 logsource:
   product: modbus_mirage
   service: gateway
@@ -24,5 +23,3 @@ detection:
 falsepositives:
   - Legitimate HMI or historian performing a block read at startup
 level: medium
-tags:
-  - attack.t0846

@@ -1,10 +1,10 @@
-# DRAFT Sigma rule. Validate field names against your ingested data and tune.
 title: Modbus Unauthorized Write From Untrusted Source
-id: 00000000-0000-0000-0000-000000000001
+id: 7b2c1a60-0000-4a00-9000-000000000001
 status: experimental
 description: A Modbus write was denied because it came from an untrusted source IP.
 references:
   - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
 logsource:
   product: modbus_mirage
   service: gateway
@@ -17,6 +17,3 @@ detection:
 falsepositives:
   - Trusted console connecting from an unexpected IP
 level: high
-tags:
-  - attack.t0855
-  - attack.t0836

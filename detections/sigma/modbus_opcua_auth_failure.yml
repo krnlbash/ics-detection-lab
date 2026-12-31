@@ -1,0 +1,38 @@
+title: OPC-UA Repeated Authentication Failure
+id: 7b2c1a60-0000-4a00-9000-000000000020
+status: experimental
+description: Base rule; a rejected OPC-UA session (anonymous or bad credential).
+references:
+  - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+name: opcua_auth_failure
+logsource:
+  product: opcua
+  service: server
+detection:
+  selection:
+    event: auth-failure
+  condition: selection
+level: informational
+---
+title: OPC-UA Authentication Failure Burst
+id: 7b2c1a60-0000-4a00-9000-000000000021
+status: experimental
+description: >
+  Several rejected OPC-UA sessions from one source in a short window, consistent
+  with anonymous probing or credential guessing against an authenticated server.
+references:
+  - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+correlation:
+  type: event_count
+  rules:
+    - opcua_auth_failure
+  group-by:
+    - src
+  timespan: 30s
+  condition:
+    gte: 5
+falsepositives:
+  - A misconfigured legitimate client retrying with a stale credential
+level: medium

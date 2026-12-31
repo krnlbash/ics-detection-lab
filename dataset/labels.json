@@ -1,0 +1,9 @@
+{
+  "sample_unauthorized_write.jsonl": "unauthorized_write",
+  "sample_enumerate.jsonl":          "bulk_read",
+  "sample_flood.jsonl":              "request_flood",
+  "sample_opcua_auth_failure.jsonl": "opcua_auth_burst",
+  "sample_trusted_write.jsonl":      "benign",
+  "sample_benign_poll.jsonl":        "benign",
+  "sample_benign_single_reads.jsonl":"benign"
+}

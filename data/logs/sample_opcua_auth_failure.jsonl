@@ -1,0 +1,6 @@
+{"ts":"2026-12-31T00:23:00","event":"auth-failure","src":"127.0.0.1","detail":"anonymous session rejected"}
+{"ts":"2026-12-31T00:23:02","event":"auth-failure","src":"127.0.0.1","detail":"anonymous session rejected"}
+{"ts":"2026-12-31T00:23:05","event":"auth-failure","src":"127.0.0.1","detail":"bad username/password"}
+{"ts":"2026-12-31T00:23:08","event":"auth-failure","src":"127.0.0.1","detail":"bad username/password"}
+{"ts":"2026-12-31T00:23:12","event":"auth-failure","src":"127.0.0.1","detail":"bad username/password"}
+{"ts":"2026-12-31T00:23:20","event":"auth-failure","src":"127.0.0.1","detail":"bad username/password"}

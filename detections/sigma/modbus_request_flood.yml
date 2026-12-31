@@ -1,23 +1,38 @@
-# DRAFT Sigma rule. Tune count/timeframe to sit above the busiest legitimate
-# client before use.
-title: Modbus Request Flood
-id: 00000000-0000-0000-0000-000000000003
+title: Modbus Decision Event
+id: 7b2c1a60-0000-4a00-9000-000000000010
 status: experimental
-description: >
-  A single source sent Modbus requests at a rate far above normal client
-  behavior. Counts every decision, so it fires on raw volume, not content.
+description: Base rule; a single request decision from the gateway.
 references:
   - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+name: modbus_decision
 logsource:
   product: modbus_mirage
   service: gateway
 detection:
   selection:
     event: decision
-  timeframe: 5s
-  condition: selection | count() by src >= 20
+  condition: selection
+level: informational
+---
+title: Modbus Request Flood
+id: 7b2c1a60-0000-4a00-9000-000000000003
+status: experimental
+description: >
+  A single source sent Modbus requests at a rate far above normal client
+  behavior (20 or more in 5 seconds). Fires on raw volume, not content.
+references:
+  - https://github.com/krnlbash/modbus-mirage
+author: krnlbash
+correlation:
+  type: event_count
+  rules:
+    - modbus_decision
+  group-by:
+    - src
+  timespan: 5s
+  condition:
+    gte: 20
 falsepositives:
-  - A tight but legitimate polling loop, or a burst of requests after reconnect
+  - A tight but legitimate polling loop, or a burst after reconnect
 level: high
-tags:
-  - attack.t0814

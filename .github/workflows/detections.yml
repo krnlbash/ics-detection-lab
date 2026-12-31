@@ -1,0 +1,32 @@
+name: detections
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tooling
+        run: pip install pytest sigma-cli pysigma-backend-splunk
+
+      - name: Detection logic tests
+        run: python -m pytest tests/ -q
+
+      - name: Validate Sigma rules
+        run: sigma check detections/sigma/
+
+      - name: Convert simple Sigma rules to Splunk (portability demo)
+        run: |
+          for f in detections/sigma/modbus_unauthorized_write.yml \
+                   detections/sigma/modbus_bulk_read.yml; do
+            echo "== $f =="
+            sigma convert -t splunk --without-pipeline "$f"
+          done

@@ -1,0 +1,2 @@
+{"ts":"2026-12-31T00:21:00","event":"decision","src":"127.0.0.2","fc":6,"addr":0,"qty":1,"action":"ALLOW","reason":"policy-ok"}
+{"ts":"2026-12-31T00:21:05","event":"decision","src":"127.0.0.2","fc":16,"addr":0,"qty":4,"action":"ALLOW","reason":"policy-ok"}
